@@ -1,38 +1,85 @@
-Role Name
-=========
+# Ansible Role: Vector
 
-A brief description of the role goes here.
+Роль для установки и базовой настройки [Vector](https://vector.dev) из бинарного архива с конфигурацией systemd-сервиса.
 
-Requirements
-------------
+## Требования
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+- Ansible >= 2.12
+- Целевой хост с поддержкой `systemd` (RHEL/CentOS, Ubuntu, Debian)
+- Доступ с целевого хоста к `github.com` для скачивания релиза (или локальный mirror/прокси)
 
-Role Variables
---------------
+## Переменные роли
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+Доступные переменные и их значения по умолчанию описаны в `defaults/main.yml`:
 
-Dependencies
-------------
+| Переменная | Значение по умолчанию | Описание |
+| :--- | :--- | :--- |
+| `vector_version` | `"0.42.0"` | Версия Vector для установки |
+| `vector_arch` | `"x86_64-unknown-linux-gnu"` | Архитектура целевой платформы |
+| `vector_install_dir` | `"/opt/vector"` | Директория распаковки бинарных файлов |
+| `vector_config_dir` | `"/etc/vector"` | Директория для файла конфигурации `vector.yaml` |
+| `vector_data_dir` | `"/var/lib/vector"` | Рабочая директория данных Vector (`data_dir`) |
+| `vector_user` | `"vector"` | Системный пользователь для запуска сервиса |
+| `vector_group` | `"vector"` | Системная группа пользователя |
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+## Зависимости
 
-Example Playbook
-----------------
+Зависимости от других ролей отсутствуют.
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+## Пример плейбука
 
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
+```yaml
+---
+- name: Install and configure Vector
+  hosts: vector
+  become: true
+  tags:
+    - vector
+  roles:
+    - role: vector
+```
 
-License
--------
+## Лицензия
 
-BSD
+MIT
+Роль для установки веб-интерфейса [Lighthouse](https://github.com) для ClickHouse и настройки веб-сервера Nginx.
 
-Author Information
-------------------
+## Требования
 
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+- Ansible >= 2.12
+- Целевой хост с поддержкой `systemd` (RHEL/CentOS, Ubuntu, Debian)
+- Доступ с целевого хоста к `github.com` и репозиториям пакетов ОС
+
+## Переменные роли
+
+| Переменная | Значение по умолчанию | Описание |
+| :--- | :--- | :--- |
+| `lighthouse_vcs` | `"https://github.com"` | URL Git-репозитория Lighthouse |
+| `lighthouse_version` | `"master"` | Ветка, тег или коммит для клонирования |
+| `lighthouse_location_dir` | `"/var/www/lighthouse"` | Директория размещения файлов сайта |
+| `lighthouse_nginx_user` | `"nginx"` | Пользователь Nginx (`www-data` для Debian/Ubuntu) |
+| `lighthouse_nginx_group` | `"nginx"` | Группа Nginx (`www-data` для Debian/Ubuntu) |
+| `lighthouse_nginx_port` | `80` | Порт виртуального хоста Nginx |
+| `lighthouse_nginx_server_name` | `"localhost"` | Значение `server_name` в конфигурации Nginx |
+| `lighthouse_nginx_conf_dir` | `"/etc/nginx/conf.d"` | Директория дополнительных конфигов Nginx |
+
+## Зависимости
+
+Зависимости от других ролей отсутствуют.
+
+## Пример плейбука
+
+```yaml
+---
+- name: Install and configure Lighthouse
+  hosts: lighthouse
+  become: true
+  tags:
+    - lighthouse
+  roles:
+    - role: lighthouse
+```
+
+## Лицензия
+
+MIT
