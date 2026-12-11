@@ -22,6 +22,31 @@
 | `vector_user` | `"vector"` | Системный пользователь для запуска сервиса |
 | `vector_group` | `"vector"` | Системная группа пользователя |
 
+## Конфигурация по умолчанию
+
+Роль разворачивает конфигурационный файл `{{ vector_config_dir }}/vector.yaml` из шаблона `templates/vector.yaml.j2` (генерация тестовых логов `demo_logs` и отправка в локальный ClickHouse):
+
+```yaml
+# {{ ansible_managed }}
+data_dir: "{{ vector_data_dir }}"
+
+sources:
+  demo_logs:
+    type: demo_logs
+    format: syslog
+    interval: 1.0
+
+sinks:
+  clickhouse_out:
+    type: clickhouse
+    inputs:
+      - demo_logs
+    endpoint: http://127.0.0.1:8123
+    database: logs
+    table: vector_logs
+    skip_unknown_fields: true
+```
+
 ## Зависимости
 
 Зависимости от других ролей отсутствуют.
@@ -37,47 +62,6 @@
     - vector
   roles:
     - role: vector
-```
-
-## Лицензия
-
-MIT
-Роль для установки веб-интерфейса [Lighthouse](https://github.com) для ClickHouse и настройки веб-сервера Nginx.
-
-## Требования
-
-- Ansible >= 2.12
-- Целевой хост с поддержкой `systemd` (RHEL/CentOS, Ubuntu, Debian)
-- Доступ с целевого хоста к `github.com` и репозиториям пакетов ОС
-
-## Переменные роли
-
-| Переменная | Значение по умолчанию | Описание |
-| :--- | :--- | :--- |
-| `lighthouse_vcs` | `"https://github.com"` | URL Git-репозитория Lighthouse |
-| `lighthouse_version` | `"master"` | Ветка, тег или коммит для клонирования |
-| `lighthouse_location_dir` | `"/var/www/lighthouse"` | Директория размещения файлов сайта |
-| `lighthouse_nginx_user` | `"nginx"` | Пользователь Nginx (`www-data` для Debian/Ubuntu) |
-| `lighthouse_nginx_group` | `"nginx"` | Группа Nginx (`www-data` для Debian/Ubuntu) |
-| `lighthouse_nginx_port` | `80` | Порт виртуального хоста Nginx |
-| `lighthouse_nginx_server_name` | `"localhost"` | Значение `server_name` в конфигурации Nginx |
-| `lighthouse_nginx_conf_dir` | `"/etc/nginx/conf.d"` | Директория дополнительных конфигов Nginx |
-
-## Зависимости
-
-Зависимости от других ролей отсутствуют.
-
-## Пример плейбука
-
-```yaml
----
-- name: Install and configure Lighthouse
-  hosts: lighthouse
-  become: true
-  tags:
-    - lighthouse
-  roles:
-    - role: lighthouse
 ```
 
 ## Лицензия
